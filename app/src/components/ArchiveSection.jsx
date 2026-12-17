@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { NumberTicker } from "@/components/magicui/number-ticker";
 import { archiveCards } from "../content.js";
 import Reveal from "./Reveal.jsx";
 
@@ -10,7 +11,9 @@ export default function ArchiveSection() {
           <p className="kicker">From the archive</p>
           <h2 id="archiveTitle">Worth reading again</h2>
         </div>
-        <p className="text-link static">52 pieces in the archive</p>
+        <p className="text-link static">
+          <NumberTicker value={52} className="tracking-normal" /> pieces in the archive
+        </p>
       </Reveal>
 
       <div className="archive-grid">

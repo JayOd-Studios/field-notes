@@ -5,7 +5,7 @@ subscribe form. It is a **portfolio template** — the magazine is fictional and
 the form sends nothing. This is the Next.js reference setup for new sample sites.
 
 - Sector: Editorial publication / long-form journal
-- Stack: Next.js 16 (App Router, static export) + React 19.3. No webfonts, no CDN, no runtime external requests.
+- Stack: Next.js 16 (App Router, static export) + React 19.3, Tailwind CSS 4 + shadcn/ui, Motion + Magic UI for small animations. No webfonts, no CDN, no runtime external requests.
 - Source: `app/` (App Router entry) and `app/src/` (components, data, styles, images)
 - Local dev: `npm install` then `npm run dev` at <http://localhost:3000/field-notes/>
 - Build: `npm run build` (runs `next build` with static export, writes `out/`,
@@ -47,6 +47,11 @@ the form sends nothing. This is the Next.js reference setup for new sample sites
 | `app/page.jsx` | Renders the Field Notes app. |
 | `app/icon.svg` | Favicon. |
 | `next.config.mjs` | Static export, `/field-notes` base path and unoptimized images. |
+| `postcss.config.mjs` | Tailwind CSS 4 PostCSS plugin. |
+| `components.json` | shadcn/ui configuration. |
+| `components/ui/` | shadcn/ui Button and Input, plus the Motion-wrapped button. |
+| `components/magicui/number-ticker.jsx` | Animated archive count. |
+| `lib/utils.js` | shadcn/ui `cn` helper. |
 | `app/src/App.jsx` | Client page state: menu, filter, subscribe jump, parallax lead plate. |
 | `app/src/components/Masthead.jsx` | Topline, brand, mobile menu button and section nav. |
 | `app/src/components/LeadStory.jsx` | Lead article and pull quote. |
@@ -73,12 +78,14 @@ New Next.js samples can reuse this layout: `app/layout.jsx`, `app/page.jsx`,
 
 ## Motion
 
-The React motion layer is dependency-free. `prefers-reduced-motion` removes it.
+The React motion layer is mostly dependency-free. `prefers-reduced-motion` removes it.
 When motion is allowed, the page adds a scroll-linked reading rail and progress
 bar, a parallax lead plate, staggered reveals for lead copy, issue rows and
 archive cards, a mobile-menu entry animation, and a staggered entry animation
 when a filter changes. Filter and menu animations use the browser's Web
-Animations API.
+Animations API. Motion adds springy hover and tap feedback to the filter chips and
+subscribe button, and a Magic UI-style number ticker counts up the archive total.
+These also respect reduced motion.
 
 ## What to show it for
 

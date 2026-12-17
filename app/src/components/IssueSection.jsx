@@ -1,3 +1,4 @@
+import { MotionButton } from "@/components/ui/motion-button";
 import { pieces } from "../content.js";
 import PieceRow from "./PieceRow.jsx";
 import Reveal from "./Reveal.jsx";
@@ -23,15 +24,20 @@ export default function IssueSection({ filter, filterEpoch, onFilter }) {
         </div>
         <div className="filters" role="group" aria-label="Filter the issue">
           {filters.map(({ kind, label }) => (
-            <button
+            <MotionButton
               key={kind}
               type="button"
-              className="chip"
+              variant="ghost"
+              size="sm"
+              className="chip h-auto focus-visible:ring-0"
               aria-pressed={filter === kind}
               onClick={() => onFilter(kind)}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 420, damping: 26 }}
             >
               {label}
-            </button>
+            </MotionButton>
           ))}
         </div>
       </Reveal>

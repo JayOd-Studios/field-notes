@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { MotionConfig } from "motion/react";
 import { MotionContext, useMotionEnabled } from "./motion.jsx";
 import ArchiveSection from "./components/ArchiveSection.jsx";
 import IssueSection from "./components/IssueSection.jsx";
@@ -139,30 +140,32 @@ export default function App() {
   }
 
   return (
-    <MotionContext.Provider value={motion}>
-      <a className="skip" href="#main">Skip to content</a>
-      {inLocalGallery && (
-        <a className="back-gallery" href="../index.html">
-          <span aria-hidden="true">←</span> All samples
-        </a>
-      )}
-      <ScrollChrome />
-      <Masthead
-        menuOpen={menuOpen}
-        onToggleMenu={toggleMenu}
-        onCloseMenu={closeMenu}
-        onFilterNav={handleFilterNav}
-        onSubscribe={handleSubscribe}
-        menuBtnRef={menuBtnRef}
-        navRef={navRef}
-      />
-      <main id="main">
-        <LeadStory leadArtRef={leadArtRef} />
-        <IssueSection filter={filter} filterEpoch={filterEpoch} onFilter={applyFilter} />
-        <ArchiveSection />
-        <SubscribeSection />
-      </main>
-      <SiteFooter />
-    </MotionContext.Provider>
+    <MotionConfig reducedMotion="user">
+      <MotionContext.Provider value={motion}>
+        <a className="skip" href="#main">Skip to content</a>
+        {inLocalGallery && (
+          <a className="back-gallery" href="../index.html">
+            <span aria-hidden="true">←</span> All samples
+          </a>
+        )}
+        <ScrollChrome />
+        <Masthead
+          menuOpen={menuOpen}
+          onToggleMenu={toggleMenu}
+          onCloseMenu={closeMenu}
+          onFilterNav={handleFilterNav}
+          onSubscribe={handleSubscribe}
+          menuBtnRef={menuBtnRef}
+          navRef={navRef}
+        />
+        <main id="main">
+          <LeadStory leadArtRef={leadArtRef} />
+          <IssueSection filter={filter} filterEpoch={filterEpoch} onFilter={applyFilter} />
+          <ArchiveSection />
+          <SubscribeSection />
+        </main>
+        <SiteFooter />
+      </MotionContext.Provider>
+    </MotionConfig>
   );
 }

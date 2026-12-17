@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { Input } from "@/components/ui/input";
+import { MotionButton } from "@/components/ui/motion-button";
 import Reveal from "./Reveal.jsx";
 
 export default function SubscribeSection() {
@@ -46,7 +48,7 @@ export default function SubscribeSection() {
       >
         <label htmlFor="email">Email address</label>
         <div className="field">
-          <input
+          <Input
             ref={inputRef}
             id="email"
             name="email"
@@ -56,13 +58,22 @@ export default function SubscribeSection() {
             required
             aria-describedby="emailError"
             aria-invalid={error ? "true" : undefined}
+            className="h-auto w-auto rounded-none shadow-none focus-visible:ring-0 aria-invalid:ring-0"
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
               if (error) setError("");
             }}
           />
-          <button className="solid" type="submit">Subscribe</button>
+          <MotionButton
+            className="solid h-auto rounded-none focus-visible:ring-0"
+            type="submit"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 420, damping: 26 }}
+          >
+            Subscribe
+          </MotionButton>
         </div>
         <p className="error" id="emailError" role="alert">{error}</p>
         <p className="fine">{fine}</p>
