@@ -1,9 +1,14 @@
 import { useRef, useState } from "react";
+
+import Magnet from "@/components/Magnet";
 import { Input } from "@/components/ui/input";
+import { Marquee } from "@/components/ui/marquee";
 import { MotionButton } from "@/components/ui/motion-button";
-import Reveal from "./Reveal.jsx";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import { useMotionReady } from "../motion.jsx";
 
 export default function SubscribeSection() {
+  const motionReady = useMotionReady();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [fine, setFine] = useState("A sample form — nothing is sent or stored.");
@@ -30,21 +35,36 @@ export default function SubscribeSection() {
 
   return (
     <section className="subscribe" id="about" aria-labelledby="subscribeTitle">
-      <Reveal as="div" index={0}>
+      <div className="subscribe-lead">
         <p className="kicker">The small print</p>
-        <h2 id="subscribeTitle">Four issues a year. No adverts. No algorithm.</h2>
+        <h2 id="subscribeTitle" className="sr-only">
+          Four issues a year. No adverts. No algorithm.
+        </h2>
+        <Marquee
+          pauseOnHover
+          repeat={4}
+          className="smallprint-marquee"
+          aria-hidden="true"
+        >
+          <span className="smallprint-phrase">Four issues a year.</span>
+          <span className="smallprint-dot">·</span>
+          <span className="smallprint-phrase">No adverts.</span>
+          <span className="smallprint-dot">·</span>
+          <span className="smallprint-phrase">No algorithm.</span>
+          <span className="smallprint-dot">·</span>
+        </Marquee>
         <p className="subscribe-copy">
-          Field Notes is written by six people and read by 2,400. A year costs £18, and every issue is printed in one colour on paper we can name.
+          Field Notes is written by six people and read by{" "}
+          <NumberTicker value={2400} className="number-inline" />.{" "}
+          A year costs £<NumberTicker value={18} className="number-inline" />, and every issue is printed in one colour on paper we can name.
         </p>
-      </Reveal>
+      </div>
 
-      <Reveal
-        as="form"
+      <form
         className={`signup${confirmed ? " is-confirmed" : ""}`}
         id="signup"
         noValidate
         onSubmit={handleSubmit}
-        index={1}
       >
         <label htmlFor="email">Email address</label>
         <div className="field">
@@ -65,19 +85,28 @@ export default function SubscribeSection() {
               if (error) setError("");
             }}
           />
-          <MotionButton
-            className="solid h-auto rounded-none focus-visible:ring-0"
-            type="submit"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 420, damping: 26 }}
+          <Magnet
+            padding={70}
+            magnetStrength={6}
+            maxOffset={8}
+            disabled={!motionReady}
+            wrapperClassName="magnet-subscribe"
+            innerClassName="magnet-inner"
           >
-            Subscribe
-          </MotionButton>
+            <MotionButton
+              className="solid h-auto rounded-none focus-visible:ring-0"
+              type="submit"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 420, damping: 26 }}
+            >
+              <span className="solid-label">Subscribe</span>
+            </MotionButton>
+          </Magnet>
         </div>
         <p className="error" id="emailError" role="alert">{error}</p>
         <p className="fine">{fine}</p>
-      </Reveal>
+      </form>
     </section>
   );
 }

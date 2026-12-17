@@ -1,40 +1,49 @@
-import Image from "next/image";
-import { NumberTicker } from "@/components/magicui/number-ticker";
+import AnimatedContent from "@/components/AnimatedContent";
+import SplitText from "@/components/SplitText";
+import { NumberTicker } from "@/components/ui/number-ticker";
 import { archiveCards } from "../content.js";
-import Reveal from "./Reveal.jsx";
+import ArchiveCard from "./ArchiveCard.jsx";
 
 export default function ArchiveSection() {
   return (
     <section className="archive" id="archive" aria-labelledby="archiveTitle">
-      <Reveal as="header" className="section-head" index={0}>
+      <header className="section-head">
         <div>
           <p className="kicker">From the archive</p>
-          <h2 id="archiveTitle">Worth reading again</h2>
+          <div id="archiveTitle" className="section-title-wrap">
+            <SplitText
+              text="Worth reading again"
+              tag="h2"
+              splitType="words"
+              mask
+              effect="rise"
+              trigger="view"
+              delay={70}
+              duration={0.9}
+              textAlign="left"
+              className="section-title"
+            />
+          </div>
         </div>
         <p className="text-link static">
-          <NumberTicker value={52} className="tracking-normal" /> pieces in the archive
+          <NumberTicker value={52} className="number-inline" /> pieces in the archive
         </p>
-      </Reveal>
+      </header>
 
-      <div className="archive-grid">
-        {archiveCards.map((card, index) => (
-          <Reveal as="article" className="archive-card" index={index} key={card.id}>
-            <div className="plate">
-              <Image
-                src={card.image}
-                alt={card.alt}
-                width={1200}
-                height={750}
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <p className="kicker">{card.kicker}</p>
-            <h3>{card.title}</h3>
-            <p className="muted">{card.blurb}</p>
-          </Reveal>
+      <AnimatedContent
+        className="archive-grid"
+        direction="vertical"
+        distance={60}
+        stagger={0.15}
+        duration={0.8}
+        ease="power3.out"
+        threshold={0.1}
+        once
+      >
+        {archiveCards.map((card) => (
+          <ArchiveCard key={card.id} card={card} />
         ))}
-      </div>
+      </AnimatedContent>
     </section>
   );
 }

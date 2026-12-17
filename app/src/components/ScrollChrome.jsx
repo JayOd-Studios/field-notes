@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { useMotion } from "../motion.jsx";
 
 export default function ScrollChrome() {
   const motion = useMotion();
-  const barRef = useRef(null);
   const railRef = useRef(null);
   const [mounted, setMounted] = useState(false);
 
@@ -12,12 +12,12 @@ export default function ScrollChrome() {
   }, []);
 
   useEffect(() => {
+    if (!motion) return;
     let ticking = false;
 
     const update = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      if (barRef.current) barRef.current.style.width = `${(ratio * 100).toFixed(2)}%`;
       if (railRef.current) railRef.current.style.transform = `scaleY(${ratio.toFixed(4)})`;
       ticking = false;
     };
@@ -42,9 +42,7 @@ export default function ScrollChrome() {
 
   return (
     <>
-      <div className="progress" aria-hidden="true">
-        <span ref={barRef} />
-      </div>
+      <ScrollProgress className="fn-progress" aria-hidden="true" />
       {motion && mounted && (
         <div className="reading-rail" aria-hidden="true">
           <span ref={railRef} />

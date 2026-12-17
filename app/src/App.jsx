@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MotionConfig } from "motion/react";
-import { MotionContext, useMotionEnabled } from "./motion.jsx";
+import { ScrollTrigger } from "./gsap.js";
+import { MotionContext, useMotionEnabled, useMounted } from "./motion.jsx";
 import ArchiveSection from "./components/ArchiveSection.jsx";
 import IssueSection from "./components/IssueSection.jsx";
 import LeadStory from "./components/LeadStory.jsx";
@@ -13,13 +14,14 @@ import SubscribeSection from "./components/SubscribeSection.jsx";
 
 export default function App() {
   const motion = useMotionEnabled();
+  const mounted = useMounted();
+  const motionReady = motion && mounted;
   const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState("all");
   const [filterEpoch, setFilterEpoch] = useState(0);
   const [inLocalGallery, setInLocalGallery] = useState(false);
   const menuBtnRef = useRef(null);
   const navRef = useRef(null);
-  const leadArtRef = useRef(null);
 
   useEffect(() => {
     if (!menuOpen || !motion || !navRef.current || typeof navRef.current.animate !== "function") return;
@@ -56,35 +58,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const node = leadArtRef.current;
-    if (!motion || !node) return;
+    if (!motionReady) return;
 
-    let ticking = false;
-    const update = () => {
-      const rect = node.getBoundingClientRect();
-      const progress = Math.max(
-        -1,
-        Math.min(1, (window.innerHeight * 0.5 - (rect.top + rect.height / 2)) / window.innerHeight)
-      );
-      node.style.setProperty("--shift", (progress * 14).toFixed(1) + "px");
-      ticking = false;
-    };
-    const request = () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", request, { passive: true });
-    window.addEventListener("resize", request);
+    const refresh = () => ScrollTrigger.refresh();
+    const timer = window.setTimeout(refresh, 700);
+    window.addEventListener("load", refresh);
 
     return () => {
-      window.removeEventListener("scroll", request);
-      window.removeEventListener("resize", request);
-      node.style.removeProperty("--shift");
+      window.clearTimeout(timer);
+      window.removeEventListener("load", refresh);
     };
-  }, [motion]);
+  }, [motionReady]);
+
+  function refreshScroll() {
+    if (!motionReady) return;
+    window.setTimeout(() => ScrollTrigger.refresh(), 80);
+  }
 
   function toggleMenu() {
     setMenuOpen((open) => !open);
@@ -97,6 +86,7 @@ export default function App() {
   function applyFilter(kind, { scroll = false } = {}) {
     setFilter(kind);
     setFilterEpoch((epoch) => epoch + 1);
+    refreshScroll();
 
     if (scroll) {
       document.getElementById("issue")?.scrollIntoView({
@@ -110,6 +100,7 @@ export default function App() {
     setMenuOpen(false);
     setFilter(kind);
     setFilterEpoch((epoch) => epoch + 1);
+    refreshScroll();
 
     window.requestAnimationFrame(() => {
       document.getElementById("issue")?.scrollIntoView({
@@ -159,7 +150,7 @@ export default function App() {
           navRef={navRef}
         />
         <main id="main">
-          <LeadStory leadArtRef={leadArtRef} />
+          <LeadStory />
           <IssueSection filter={filter} filterEpoch={filterEpoch} onFilter={applyFilter} />
           <ArchiveSection />
           <SubscribeSection />

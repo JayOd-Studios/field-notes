@@ -1,7 +1,8 @@
+import { HoverEffect } from "@/components/ui/card-hover-effect";
 import { MotionButton } from "@/components/ui/motion-button";
+import SplitText from "@/components/SplitText";
 import { pieces } from "../content.js";
 import PieceRow from "./PieceRow.jsx";
-import Reveal from "./Reveal.jsx";
 
 const filters = [
   { kind: "all", label: "All" },
@@ -11,16 +12,30 @@ const filters = [
 ];
 
 export default function IssueSection({ filter, filterEpoch, onFilter }) {
-  const visibleCount = pieces.filter(
+  const visiblePieces = pieces.filter(
     (piece) => filter === "all" || piece.kind === filter
-  ).length;
+  );
+  const visibleCount = visiblePieces.length;
 
   return (
     <section className="issue" id="issue" aria-labelledby="issueTitle">
-      <Reveal as="header" className="section-head" index={0}>
+      <header className="section-head">
         <div>
           <p className="kicker">In this issue</p>
-          <h2 id="issueTitle">Six pieces, one season</h2>
+          <div id="issueTitle" className="section-title-wrap">
+            <SplitText
+              text="Six pieces, one season"
+              tag="h2"
+              splitType="words"
+              mask
+              effect="rise"
+              trigger="view"
+              delay={70}
+              duration={0.9}
+              textAlign="left"
+              className="section-title"
+            />
+          </div>
         </div>
         <div className="filters" role="group" aria-label="Filter the issue">
           {filters.map(({ kind, label }) => (
@@ -40,19 +55,20 @@ export default function IssueSection({ filter, filterEpoch, onFilter }) {
             </MotionButton>
           ))}
         </div>
-      </Reveal>
+      </header>
 
-      <ol className="pieces" role="list">
-        {pieces.map((piece, index) => (
-          <PieceRow
-            key={piece.id}
-            piece={piece}
-            index={index}
-            visible={filter === "all" || piece.kind === filter}
-            filterEpoch={filterEpoch}
-          />
-        ))}
-      </ol>
+      <HoverEffect
+        items={visiblePieces}
+        className="pieces-hover"
+        itemClassName="piece-hover-item"
+        hoverClassName="piece-hover-bg"
+        wrapperRole="none"
+        role="list"
+        aria-label="Contents"
+        renderItem={(piece, index, hovered) => (
+          <PieceRow piece={piece} index={index} hovered={hovered} filterEpoch={filterEpoch} />
+        )}
+      />
 
       <p className="empty" id="issueEmpty" hidden={visibleCount !== 0}>
         Nothing in this section yet.{" "}

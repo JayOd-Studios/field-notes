@@ -1,71 +1,74 @@
-import { useEffect, useRef, useState } from "react";
-import { useMotion } from "../motion.jsx";
+import { motion, useReducedMotion } from "motion/react";
 
-export default function PieceRow({ piece, index, visible, filterEpoch }) {
-  const ref = useRef(null);
-  const motion = useMotion();
-  const [inView, setInView] = useState(false);
+import AnimatedContent from "@/components/AnimatedContent";
+import CountUp from "@/components/CountUp";
 
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-
-    if (!motion || !("IntersectionObserver" in window)) {
-      setInView(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          setInView(true);
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px" }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [motion, visible]);
-
-  useEffect(() => {
-    if (!motion || filterEpoch === 0 || !visible) return;
-    const node = ref.current;
-    if (!node || typeof node.animate !== "function") return;
-
-    const animation = node.animate(
-      [
-        { opacity: 0, transform: "translateY(12px)" },
-        { opacity: 1, transform: "none" }
-      ],
-      {
-        duration: 340,
-        delay: index * 36,
-        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-        fill: "both"
-      }
-    );
-
-    return () => animation.cancel();
-  }, [filterEpoch, visible, motion, index]);
+export default function PieceRow({ piece, index, hovered, filterEpoch }) {
+  const reduceMotion = useReducedMotion();
+  const number = Number.parseInt(piece.num, 10);
 
   return (
-    <li
-      ref={ref}
-      hidden={!visible}
-      data-kind={piece.kind}
-      className={`will-reveal${inView ? " is-in" : ""}`}
-      style={{ "--reveal-i": index % 6 }}
+    <AnimatedContent
+      key={`${piece.id}-${filterEpoch}`}
+      direction="horizontal"
+      distance={40}
+      duration={0.65}
+      delay={index * 0.07}
+      threshold={0.1}
+      trigger={filterEpoch > 0 ? "mount" : "scroll"}
+      once
+      role="listitem"
+      className="piece-anim"
     >
-      <span className="num" aria-hidden="true">{piece.num}</span>
-      <div className="piece-main">
-        <p className="kicker">{piece.label}</p>
-        <h3>{piece.title}</h3>
-        <p className="piece-note">{piece.note}</p>
+      <div
+        className="piece-row"
+        data-kind={piece.kind}
+        data-hovered={hovered ? "" : undefined}
+      >
+        <span className="num" aria-hidden="true">
+          <CountUp
+            from={0}
+            to={number}
+            prefix="0"
+            duration={0.9}
+            delay={index * 0.07}
+            trigger="view"
+            easing="easeOut"
+          />
+        </span>
+        <div className="piece-main">
+          <p className="kicker">{piece.label}</p>
+          <motion.h3
+            initial={{ x: 0 }}
+            animate={{ x: hovered ? 8 : 0 }}
+            transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 28 }}
+          >
+            {piece.title}
+          </motion.h3>
+          <p className="piece-note">{piece.note}</p>
+        </div>
+        <div className="piece-end">
+          <span className="piece-meta-pill">
+            <motion.span
+              className="piece-meta-fill"
+              aria-hidden="true"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: hovered ? 1 : 0 }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <span className="piece-meta-text">{piece.meta}</span>
+          </span>
+          <motion.span
+            className="piece-arrow"
+            aria-hidden="true"
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: hovered ? 1 : 0, x: hovered ? 0 : -8 }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            →
+          </motion.span>
+        </div>
       </div>
-      <p className="piece-meta">{piece.meta}</p>
-    </li>
+    </AnimatedContent>
   );
 }
