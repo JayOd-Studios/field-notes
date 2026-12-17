@@ -3,7 +3,7 @@
 All photographs are sourced from Pexels and used under the
 [Pexels License](https://www.pexels.com/license/). They are stored locally as
 WebP files in `app/src/assets/`; `npm run build` emits hashed copies under
-`assets/`. The site makes no external image requests.
+`_next/static/media/`. The site makes no external image requests.
 
 | File | Pexels photo | Photographer |
 | --- | --- | --- |

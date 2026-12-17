@@ -1,10 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMotion } from "../motion.jsx";
 
 export default function ScrollChrome() {
   const motion = useMotion();
   const barRef = useRef(null);
   const railRef = useRef(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -40,7 +45,7 @@ export default function ScrollChrome() {
       <div className="progress" aria-hidden="true">
         <span ref={barRef} />
       </div>
-      {motion && (
+      {motion && mounted && (
         <div className="reading-rail" aria-hidden="true">
           <span ref={railRef} />
         </div>

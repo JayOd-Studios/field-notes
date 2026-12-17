@@ -1,15 +1,15 @@
-# Field Notes — React sample editorial publication
+# Field Notes — Next.js sample editorial publication
 
 A sample magazine issue with a lead essay, filterable contents, an archive and a
 subscribe form. It is a **portfolio template** — the magazine is fictional and
-the form sends nothing. This is the React reference setup for new sample sites.
+the form sends nothing. This is the Next.js reference setup for new sample sites.
 
 - Sector: Editorial publication / long-form journal
-- Stack: React 19 + Vite 8. No webfonts, no CDN, no runtime external requests.
-- Source: `app/src/` (components, data, styles, images)
-- Local dev: `npm install` then `npm run dev`
-- Build: `npm run build` (writes `dist/`, then publishes the built `index.html`
-  and `assets/` to this folder's root for GitHub Pages)
+- Stack: Next.js 16 (App Router, static export) + React 19.3. No webfonts, no CDN, no runtime external requests.
+- Source: `app/` (App Router entry) and `app/src/` (components, data, styles, images)
+- Local dev: `npm install` then `npm run dev` at <http://localhost:3000/field-notes/>
+- Build: `npm run build` (runs `next build` with static export, writes `out/`,
+  then publishes the exported files to this folder's root for GitHub Pages)
 
 ## The brand, as written
 
@@ -39,11 +39,15 @@ the form sends nothing. This is the React reference setup for new sample sites.
 - Contents: *A ferry to nowhere* (9 min), *The last lighthouse keeper* (14), *Salt and signal* (7), *Three bridges, one river* (5), *The mapmaker's daughter* (11).
 - Archive: *A cliff in November*, *The wood that moved*, *Notes from the Sound*.
 
-## React structure
+## Next.js structure
 
 | File | Role |
 | --- | --- |
-| `app/src/App.jsx` | Page state: menu, filter, subscribe jump, parallax lead plate. |
+| `app/layout.jsx` | Root layout, metadata, favicon, motion boot script and global CSS import. |
+| `app/page.jsx` | Renders the Field Notes app. |
+| `app/icon.svg` | Favicon. |
+| `next.config.mjs` | Static export, `/field-notes` base path and unoptimized images. |
+| `app/src/App.jsx` | Client page state: menu, filter, subscribe jump, parallax lead plate. |
 | `app/src/components/Masthead.jsx` | Topline, brand, mobile menu button and section nav. |
 | `app/src/components/LeadStory.jsx` | Lead article and pull quote. |
 | `app/src/components/IssueSection.jsx` | Filter chips and issue list. |
@@ -57,13 +61,15 @@ the form sends nothing. This is the React reference setup for new sample sites.
 | `app/src/styles.css` | All page styles and motion states. |
 | `app/src/assets/` | Source photographs. |
 
-`vite.config.js` points Vite at `app/`. `scripts/publish.mjs` copies the built
-`index.html` and `assets/` into the repo root. Those root files are generated —
-edit `app/` instead. Keep `index.html` and `assets/` committed so GitHub Pages
-continues to serve the site directly from `main`.
+`next.config.mjs` sets `output: "export"` and the `/field-notes` base path so
+the static export works at the GitHub Pages project URL. `scripts/publish.mjs`
+copies the exported files from `out/` into the repo root. Those root files are
+generated — edit `app/` instead. Keep the exported root files committed so
+GitHub Pages continues to serve the site directly from `main`.
 
-New React samples can reuse this layout: `app/` for source, `vite.config.js`,
-`scripts/publish.mjs`, and the same `dev` / `build` scripts in `package.json`.
+New Next.js samples can reuse this layout: `app/layout.jsx`, `app/page.jsx`,
+`app/src/` for source, `next.config.mjs`, `scripts/publish.mjs`, and the same
+`dev` / `build` scripts in `package.json`.
 
 ## Motion
 
@@ -83,11 +89,11 @@ inline validation.
 
 ## Make it yours
 
-- Brand: swap the wordmark, the tagline in `.brand-note`, the palette tokens and `<title>` in `app/index.html`.
+- Brand: swap the wordmark, the tagline in `.brand-note`, the palette tokens in `app/src/styles.css` and the title in `app/layout.jsx`.
 - Pieces: edit the objects in `app/src/content.js`; `kind` must match a filter chip (`essay`, `walk`, `interview`).
 - Art: replace files in `app/src/assets/` and update the imports in `LeadStory.jsx` and `content.js`. Keep each `.plate` wrapper's aspect ratio. Credits are in `ASSETS.md`.
 - Form: replace `handleSubmit` in `SubscribeSection.jsx` with a POST to your provider, then test the error and success states.
-- Deploy: run `npm run build`, then commit the source and the generated root `index.html` and `assets/`. GitHub Pages serves the root.
+- Deploy: run `npm run build`, then commit the source and the generated root export. GitHub Pages serves the root.
 
 ## Photography
 

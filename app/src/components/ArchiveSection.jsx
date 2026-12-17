@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { archiveCards } from "../content.js";
 import Reveal from "./Reveal.jsx";
 
@@ -16,11 +17,11 @@ export default function ArchiveSection() {
         {archiveCards.map((card, index) => (
           <Reveal as="article" className="archive-card" index={index} key={card.id}>
             <div className="plate">
-              <img
+              <Image
                 src={card.image}
                 alt={card.alt}
-                width="1200"
-                height="750"
+                width={1200}
+                height={750}
                 loading="lazy"
                 decoding="async"
               />

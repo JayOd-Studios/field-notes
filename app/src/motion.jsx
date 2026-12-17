@@ -10,7 +10,9 @@ export function useMotion() {
 
 export function useMotionEnabled() {
   const [reduced, setReduced] = useState(() =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    typeof window === "undefined"
+      ? true
+      : window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 
   useEffect(() => {

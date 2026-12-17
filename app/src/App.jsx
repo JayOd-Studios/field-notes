@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState } from "react";
 import { MotionContext, useMotionEnabled } from "./motion.jsx";
 import ArchiveSection from "./components/ArchiveSection.jsx";
@@ -13,6 +15,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState("all");
   const [filterEpoch, setFilterEpoch] = useState(0);
+  const [inLocalGallery, setInLocalGallery] = useState(false);
   const menuBtnRef = useRef(null);
   const navRef = useRef(null);
   const leadArtRef = useRef(null);
@@ -43,6 +46,13 @@ export default function App() {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
+
+  useEffect(() => {
+    setInLocalGallery(
+      !window.location.hostname.endsWith(".github.io") &&
+      window.location.pathname.includes("/field-notes/")
+    );
+  }, []);
 
   useEffect(() => {
     const node = leadArtRef.current;
@@ -127,10 +137,6 @@ export default function App() {
       focusEmail();
     }
   }
-
-  const inLocalGallery =
-    !window.location.hostname.endsWith(".github.io") &&
-    window.location.pathname.includes("/field-notes/");
 
   return (
     <MotionContext.Provider value={motion}>

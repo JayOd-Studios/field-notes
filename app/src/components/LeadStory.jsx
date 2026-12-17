@@ -1,3 +1,4 @@
+import Image from "next/image";
 import leadImage from "../assets/field-lead.webp";
 import Reveal from "./Reveal.jsx";
 
@@ -6,11 +7,12 @@ export default function LeadStory({ leadArtRef }) {
     <article className="lead" id="lead">
       <Reveal as="figure" className="lead-art" index={0} innerRef={leadArtRef}>
         <div className="plate">
-          <img
+          <Image
             src={leadImage}
             alt="A narrow grass path winding between ferns toward a green headland and the sea."
-            width="1200"
-            height="1500"
+            width={1200}
+            height={1500}
+            loading="eager"
             fetchPriority="high"
             decoding="async"
           />
