@@ -1,13 +1,15 @@
-# Field Notes — sample editorial publication
+# Field Notes — React sample editorial publication
 
-A self-contained sample site: a seasonal magazine issue with a lead essay, a
-filterable contents list, an archive and a subscribe form. It is a **portfolio
-template** — the magazine is fictional and the form sends nothing.
+A sample magazine issue with a lead essay, filterable contents, an archive and a
+subscribe form. It is a **portfolio template** — the magazine is fictional and
+the form sends nothing. This is the React reference setup for new sample sites.
 
 - Sector: Editorial publication / long-form journal
-- Stack: static HTML, CSS and vanilla JS. No build step, no webfonts, no CDN.
-- Run: `python3 -m http.server 3000` in this folder.
-- Files: `index.html`, `styles.css`, `main.js`.
+- Stack: React 19 + Vite 8. No webfonts, no CDN, no runtime external requests.
+- Source: `app/src/` (components, data, styles, images)
+- Local dev: `npm install` then `npm run dev`
+- Build: `npm run build` (writes `dist/`, then publishes the built `index.html`
+  and `assets/` to this folder's root for GitHub Pages)
 
 ## The brand, as written
 
@@ -37,28 +39,55 @@ template** — the magazine is fictional and the form sends nothing.
 - Contents: *A ferry to nowhere* (9 min), *The last lighthouse keeper* (14), *Salt and signal* (7), *Three bridges, one river* (5), *The mapmaker's daughter* (11).
 - Archive: *A cliff in November*, *The wood that moved*, *Notes from the Sound*.
 
+## React structure
+
+| File | Role |
+| --- | --- |
+| `app/src/App.jsx` | Page state: menu, filter, subscribe jump, parallax lead plate. |
+| `app/src/components/Masthead.jsx` | Topline, brand, mobile menu button and section nav. |
+| `app/src/components/LeadStory.jsx` | Lead article and pull quote. |
+| `app/src/components/IssueSection.jsx` | Filter chips and issue list. |
+| `app/src/components/PieceRow.jsx` | One issue row, its reveal and filter animation. |
+| `app/src/components/ArchiveSection.jsx` | Archive cards. |
+| `app/src/components/SubscribeSection.jsx` | Validated sample signup form. |
+| `app/src/components/Reveal.jsx` | IntersectionObserver reveal wrapper. |
+| `app/src/components/ScrollChrome.jsx` | Reading progress bar and reading rail. |
+| `app/src/content.js` | Issue and archive data. |
+| `app/src/motion.jsx` | Motion context and reduced-motion handling. |
+| `app/src/styles.css` | All page styles and motion states. |
+| `app/src/assets/` | Source photographs. |
+
+`vite.config.js` points Vite at `app/`. `scripts/publish.mjs` copies the built
+`index.html` and `assets/` into the repo root. Those root files are generated —
+edit `app/` instead. Keep `index.html` and `assets/` committed so GitHub Pages
+continues to serve the site directly from `main`.
+
+New React samples can reuse this layout: `app/` for source, `vite.config.js`,
+`scripts/publish.mjs`, and the same `dev` / `build` scripts in `package.json`.
+
+## Motion
+
+The React motion layer is dependency-free. `prefers-reduced-motion` removes it.
+When motion is allowed, the page adds a scroll-linked reading rail and progress
+bar, a parallax lead plate, staggered reveals for lead copy, issue rows and
+archive cards, a mobile-menu entry animation, and a staggered entry animation
+when a filter changes. Filter and menu animations use the browser's Web
+Animations API.
+
 ## What to show it for
 
 Pitch this at publishers, writers and small magazines: it demonstrates editorial
 hierarchy, a readable measure, real serif typography without webfont weight, a
-scroll-linked reading progress bar, full-bleed editorial photography, and a form
-with inline validation.
-
-## Motion
-
-A small dependency-free motion layer runs on top of the page. It adds a
-scroll-linked reading rail, a parallax lead plate, staggered reveals for the
-lead copy, issue rows and archive cards, and a live filter transition when a
-section chip or the Walks/Interviews nav links are used. The layer only runs
-when `prefers-reduced-motion` is not set; the page stays fully readable and
-static without it. `main.js` owns the whole layer.
+scroll-linked reading progress bar, editorial photography, and a form with
+inline validation.
 
 ## Make it yours
 
-- Brand: swap the wordmark, the tagline in `.brand-note`, the palette tokens and `<title>`.
-- Pieces: edit the `<li data-kind="essay|walk|interview">` items — the filter reads `data-kind` and the chips need no change.
-- Art: photography lives in `assets/`. Keep each `.plate` wrapper's aspect ratio and replace the image files when your own shoot arrives. Credits are in `ASSETS.md`.
-- Form: replace the handler in `main.js` with a POST to your provider, and add the endpoint to a CSP if you add one.
+- Brand: swap the wordmark, the tagline in `.brand-note`, the palette tokens and `<title>` in `app/index.html`.
+- Pieces: edit the objects in `app/src/content.js`; `kind` must match a filter chip (`essay`, `walk`, `interview`).
+- Art: replace files in `app/src/assets/` and update the imports in `LeadStory.jsx` and `content.js`. Keep each `.plate` wrapper's aspect ratio. Credits are in `ASSETS.md`.
+- Form: replace `handleSubmit` in `SubscribeSection.jsx` with a POST to your provider, then test the error and success states.
+- Deploy: run `npm run build`, then commit the source and the generated root `index.html` and `assets/`. GitHub Pages serves the root.
 
 ## Photography
 

@@ -17,6 +17,8 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 html { scroll-behavior: smooth; }
 
 body {
@@ -523,6 +525,7 @@ blockquote cite {
 }
 
 .has-motion .lead-art { transform: translate3d(0, var(--shift, 0px), 0); will-change: transform; }
+.has-motion .lead-art.will-reveal.is-in { transform: translate3d(0, var(--shift, 0px), 0); }
 .has-motion .brand { animation: fn-word 950ms 90ms var(--ease-out) both; }
 .has-motion .masthead .topline { animation: fn-rise 700ms 40ms var(--ease-out) both; }
 .has-motion .brand-note { animation: fn-rise 800ms 180ms var(--ease-out) both; }
